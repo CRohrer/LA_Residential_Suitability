@@ -1,0 +1,685 @@
+<!DOCTYPE html>
+<html lang="en">
+    <head>
+        <meta charset="UTF-8">
+        <meta name="viewport"
+            content="width=device-width, initial-scale=1.0">
+
+        <title>LA County Residential Suitability</title>
+
+        <!-- ArcGIS Maps SDK -->
+        <link rel="stylesheet"
+            href="https://js.arcgis.com/4.34/esri/themes/light/main.css">
+
+        <script src="https://js.arcgis.com/4.34/"></script>
+
+        <!-- Custom styling -->
+        <link rel="stylesheet" href="style.css">
+    </head>
+
+    <body>
+
+        <header>
+            <div class="header-content">
+                <div>
+                    <h1>Los Angeles County Residential Suitability</h1>
+                    <p>Explore residential suitability based on your personal priorities.</p>
+                </div>
+
+                <button id="aboutButton">
+                    About &amp; Methodology
+                </button>
+            </div>
+        </header>
+
+        <main>
+            <aside id="sidebar">
+
+                <h2>Suitability Preferences</h2>
+
+                <p class="instructions">
+                    Rate each category from 0 to 10 based on
+                    its importance to you. A rating of 0
+                    excludes the category.
+                </p>
+
+                <div class="weight-header">
+                    <span>Importance</span>
+                    <span>Weight</span>
+                </div>
+
+                <div id="weightControls"></div>
+
+                <div class="weight-summary">
+                    <span>Total Weight</span>
+                    <strong id="totalWeight">100%</strong>
+                </div>
+
+                <div id="weightWarning"></div>
+
+                <button id="resetWeights">
+                    Reset to Equal Weights
+                </button>
+                <div id="avoidanceControls">
+                    <h2>Location Preferences</h2>
+
+                    <p class="instructions">
+                        Optionally exclude residential areas near major
+                        roads or golf courses.
+                    </p>
+
+                    <div class="avoidance-group">
+                        <label>
+                            <input type="checkbox" id="avoidRoads">
+                            Avoid Major Roads
+                        </label>
+
+                        <div class="avoidance-distance">
+                            <span>Minimum Distance</span>
+                            <strong id="roadDistanceLabel">1,000 ft</strong>
+                        </div>
+
+                        <input type="range"
+                            id="roadDistance" aria-label="Minimum distance from major roads (feet)"
+                            min="0"
+                            max="1000"
+                            step="100"
+                            value="1000"
+                            disabled>
+                    </div>
+
+                    <div class="avoidance-group">
+                        <label>
+                            <input type="checkbox" id="avoidGolf">
+                            Avoid Golf Courses
+                        </label>
+
+                        <div class="avoidance-distance">
+                            <span>Minimum Distance</span>
+                            <strong id="golfDistanceLabel">2.0 miles</strong>
+                        </div>
+
+                        <input type="range"
+                            id="golfDistance" aria-label="Minimum distance from golf courses (miles)"
+                            min="0"
+                            max="3"
+                            step="0.5"
+                            value="2"
+                            disabled>
+                    </div>
+                </div>
+
+                <div id="status">Loading map...</div>
+
+            </aside>
+
+            <div id="mapContainer">
+                <button id="toggleSidebar" aria-controls="sidebar"
+                    title="Collapse sidebar"
+                    aria-label="Collapse sidebar"
+                    aria-expanded="true">
+                    &#10094;
+                </button>
+
+                <div id="viewDiv"></div>
+            </div>
+        </main>
+
+        <dialog id="aboutDialog" aria-labelledby="aboutTitle">
+            <div class="about-header">
+                <h2 id="aboutTitle">About &amp; Methodology</h2>
+                <button id="closeAbout" aria-label="Close">
+                    &times;
+                </button>
+            </div>
+
+            <div class="about-content">
+
+                <h3>About the Project</h3>
+
+                <p>
+                    The Los Angeles County Residential Suitability Map
+                    is an interactive GIS-based decision-support tool
+                    designed to help users identify residential areas
+                    that align with their personal preferences.
+                </p>
+
+                <p>
+                    The analysis combines ten environmental,
+                    socioeconomic, and accessibility categories across
+                    35,526 residential grid cells. Each cell measures
+                    approximately 1,000 by 1,000 feet.
+                </p>
+
+                <p>
+                    Rather than defining a single ideal place to live,
+                    this application allows users to determine which
+                    factors are most important to them.
+                </p>
+
+                <h3>How to Use the Map</h3>
+
+                <ul>
+                    <li>
+                        Adjust the importance sliders from 0 to 10
+                        to prioritize individual suitability categories.
+                    </li>
+                    <li>
+                        A rating of zero removes that category from
+                        the suitability calculation.
+                    </li>
+                    <li>
+                        Category weights are automatically normalized
+                        to total 100%.
+                    </li>
+                    <li>
+                        Lighter yellow colors indicate lower relative
+                        suitability, while darker blue colors indicate
+                        higher relative suitability.
+                    </li>
+                    <li>
+                        Click a residential cell to view its personalized
+                        score, individual category scores, location,
+                        and distances to selected features.
+                    </li>
+                    <li>
+                        Use the location preference filters to exclude
+                        areas near major roads or golf courses.
+                    </li>
+                    <li>
+                        Use the search bar to locate an address,
+                        community, or city.
+                    </li>
+                    <li>
+                        Use the map layer controls to display additional
+                        geographic reference information.
+                    </li>
+                </ul>
+
+                <h3>General Methodology</h3>
+
+                <p>
+                    Spatial analysis was conducted in ArcGIS Pro using
+                    raster analysis, distance calculations, spatial
+                    joins, zonal statistics, and Python-based data
+                    processing.
+                </p>
+
+                <p>
+                    Datasets were standardized to a common projected
+                    coordinate system and aligned to a 1,000-foot
+                    analysis grid.
+                </p>
+
+                <p>
+                    Residential areas were identified using qualifying
+                    single-family residential and condominium property
+                    records from the Los Angeles County Assessor.
+                    Only grid cells containing qualifying residential
+                    properties and valid scores for all ten categories
+                    were included in the final analysis.
+                </p>
+
+                <p>
+                    Each suitability category was standardized to a
+                    score between 0 and 100, with higher values
+                    representing more desirable conditions according
+                    to the criteria used in this project.
+                </p>
+
+                <p>
+                    The baseline suitability score assigns equal
+                    importance to all ten categories. Personalized
+                    suitability scores are calculated using a weighted
+                    linear combination of the individual category scores.
+                </p>
+
+                <h3>Suitability Categories</h3>
+
+                <h4>1. Public Transportation</h4>
+                <p>
+                    Evaluates proximity to bus stops and Metro rail
+                    stations. Areas closer to public transportation
+                    receive higher scores. The two transportation
+                    components are weighted equally.
+                </p>
+
+                <h4>2. Emergency Services</h4>
+                <p>
+                    Evaluates proximity to fire stations and police
+                    stations. Areas closer to emergency service
+                    facilities receive higher scores. This category
+                    measures geographic proximity rather than actual
+                    emergency response times.
+                </p>
+
+                <h4>3. Road Accessibility</h4>
+                <p>
+                    Evaluates proximity to major roads and freeway
+                    access ramps. Areas with closer access to these
+                    transportation features receive higher scores.
+                    This category represents transportation accessibility
+                    rather than traffic conditions or travel times.
+                </p>
+
+                <h4>4. Environmental Quality</h4>
+                <p>
+                    Uses pollution burden percentiles from
+                    CalEnviroScreen. Areas with lower relative
+                    pollution burdens receive higher suitability
+                    scores. Scores are calculated by subtracting
+                    the pollution burden percentile from 100.
+                </p>
+
+                <h4>5. Vegetation</h4>
+                <p>
+                    Uses the Normalized Difference Vegetation Index
+                    (NDVI) to evaluate vegetation abundance.
+                    Average NDVI values were calculated within each
+                    analysis cell and standardized to a 0–100 scale.
+                    Areas with greater vegetation abundance receive
+                    higher scores.
+                </p>
+
+                <h4>6. Low Noise</h4>
+                <p>
+                    Uses modeled transportation noise levels from
+                    the National Transportation Noise Map.
+                    Noise values were aggregated using an
+                    energy-based averaging method.
+                </p>
+
+                <p>
+                    Areas with noise levels of 45 dBA or lower
+                    receive a score of 100, while areas with
+                    levels of 75 dBA or higher receive a score
+                    of zero. Intermediate values are scored
+                    proportionally. These thresholds are analytical
+                    choices rather than established safety limits.
+                </p>
+
+                <h4>7. Housing Cost</h4>
+                <p>
+                    Uses residential property assessment records
+                    from the Los Angeles County Assessor.
+                    Median assessed property values were calculated
+                    for each residential grid cell.
+                </p>
+
+                <p>
+                    Residential cells were ranked according to their
+                    median assessed values. Areas with lower assessed
+                    values receive higher relative suitability scores.
+                    Assessed values should not be interpreted as
+                    current market prices or actual housing affordability.
+                </p>
+
+                <h4>8. Shopping and Entertainment</h4>
+                <p>
+                    Evaluates proximity to shopping centers and
+                    recreational destinations, including museums,
+                    aquariums, amusement parks, event venues,
+                    sports complexes, and sports venues.
+                </p>
+
+                <p>
+                    Shopping accessibility and recreational
+                    accessibility are weighted equally.
+                    Areas closer to these destinations receive
+                    higher scores.
+                </p>
+
+                <h4>9. Low Crime</h4>
+                <p>
+                    Uses modeled total crime index values at the
+                    census tract level. Census tracts were ranked
+                    according to their crime index values, with
+                    lower relative crime index values receiving
+                    higher suitability scores.
+                </p>
+
+                <p>
+                    This category represents modeled relative crime
+                    conditions rather than individual incidents,
+                    current crime activity, or personal safety
+                    guarantees.
+                </p>
+
+                <h4>10. School Accessibility</h4>
+                <p>
+                    Evaluates proximity to public elementary schools,
+                    middle schools, high schools, and preschools.
+                    Each school type contributes equally to the
+                    category score.
+                </p>
+
+                <p>
+                    This category measures geographic accessibility
+                    and does not evaluate school quality, enrollment
+                    eligibility, or attendance boundaries.
+                </p>
+
+                <h3>Location Preferences</h3>
+
+                <p>
+                    Location preference filters operate independently
+                    of the suitability scoring system. Rather than
+                    reducing suitability scores, these filters remove
+                    residential cells that do not satisfy the selected
+                    minimum distances.
+                </p>
+
+                <h4>Major Road Avoidance</h4>
+                <p>
+                    Users may exclude residential cells located within
+                    a selected distance of major roads, ranging from
+                    zero to 1,000 feet.
+                </p>
+
+                <p>
+                    This filter provides an option for users concerned
+                    about potential near-road environmental exposures.
+                    Distances are measured from residential cell
+                    centers to major road centerlines.
+                </p>
+
+                <h4>Golf Course Avoidance</h4>
+                <p>
+                    Users may exclude residential cells located within
+                    a selected distance of golf courses, ranging from
+                    zero to three miles.
+                </p>
+
+                <p>
+                    This option was motivated by research investigating
+                    potential associations between residential proximity
+                    to golf courses and Parkinson's disease.
+                    The filter does not imply causation or establish
+                    a medically safe distance from golf courses.
+                </p>
+
+                <p>
+                    Related research:
+                    <a href="https://jamanetwork.com/journals/jamanetworkopen/fullarticle/2833716"
+                        target="_blank"
+                        rel="noopener noreferrer">
+                        Proximity to Golf Courses and Risk of
+                        Parkinson Disease
+                    </a>.
+                </p>
+
+                <h3>Limitations</h3>
+
+                <ul>
+                    <li>
+                        Suitability scores represent relative
+                        conditions and are not probabilities,
+                        safety ratings, or percentages of
+                        residential quality.
+                    </li>
+                    <li>
+                        The 1,000-foot spatial resolution is intended
+                        for neighborhood-level screening rather than
+                        individual property assessment.
+                    </li>
+                    <li>
+                        Geographic proximity does not necessarily
+                        represent actual travel distance, travel time,
+                        or accessibility through a transportation network.
+                    </li>
+                    <li>
+                        Source datasets vary in collection dates,
+                        spatial resolution, completeness, and accuracy.
+                    </li>
+                    <li>
+                        Assessed property values may differ substantially
+                        from current market values, particularly due
+                        to California property assessment regulations.
+                    </li>
+                    <li>
+                        Some residential cells contain relatively few
+                        qualifying property records.
+                    </li>
+                    <li>
+                        Transportation noise estimates do not represent
+                        all possible sources of neighborhood noise.
+                        Areas without reported noise values were
+                        assigned a value of 45 dBA for scoring.
+                    </li>
+                    <li>
+                        The analysis does not account for every factor
+                        that may influence residential decisions.
+                    </li>
+                    <li>
+                        City and neighborhood names are assigned using
+                        residential cell centers and may differ from
+                        locally recognized neighborhood boundaries.
+                    </li>
+                    <li>
+                        Google Maps links identify residential cell
+                        centers rather than individual properties.
+                    </li>
+                    <li>
+                        The application is an academic decision-support
+                        tool and should not replace independent research,
+                        property inspections, or professional advice.
+                    </li>
+                </ul>
+
+                <h3>Data Sources</h3>
+
+                <p>
+                    The following datasets were used to develop the
+                    residential suitability analysis and supporting
+                    geographic reference layers.
+                </p>
+
+                <ul>
+                    <li>
+                        <strong>CalEnviroScreen 5.0</strong><br>
+                        California Office of Environmental Health
+                        Hazard Assessment (OEHHA).
+                        Census tract-level environmental pollution
+                        burden data.
+                        <a href="https://data.ca.gov/@california-office-of-environmental-health-hazard-assessment/calenviroscreen-5-0/r/31ddb21a-44bb-4cb0-81d8-6e2f80ee359d"
+                            target="_blank" rel="noopener noreferrer">
+                            View dataset
+                        </a>
+                    </li>
+
+                    <li>
+                        <strong>National Transportation Noise Map</strong><br>
+                        Bureau of Transportation Statistics (BTS).
+                        Modeled road, railway, and aviation noise.
+                        <a href="https://www.bts.gov/geospatial/national-transportation-noise-map"
+                            target="_blank" rel="noopener noreferrer">
+                            View dataset
+                        </a>
+                    </li>
+
+                    <li>
+                        <strong>Landsat 8 Imagery</strong><br>
+                        United States Geological Survey (USGS).
+                        OLI/TIRS Collection 2 Level-2, Tier 1
+                        surface reflectance imagery. Bands 4 and 5
+                        were used to calculate NDVI.
+
+                        <br><br>
+                        Acquisition date: October 8, 2026.
+                        <br>
+                        Spatial resolution: 30 meters.
+                        <br>
+                        Scene identifiers:
+                        <ul>
+                            <li>LC08_L2SP_041036_20261008_20261014_02_T1</li>
+                            <li>LC08_L2SP_041037_20261008_20261015_02_T1</li>
+                        </ul>
+
+                        <a href="https://earthexplorer.usgs.gov/"
+                            target="_blank" rel="noopener noreferrer">
+                            USGS EarthExplorer
+                        </a>
+                    </li>
+
+                    <li>
+                        <strong>Sheriff and Police Stations</strong><br>
+                        Los Angeles County Enterprise GIS.
+                        Locations of law enforcement facilities used
+                        to evaluate emergency service proximity.
+                        <a href="https://egis-lacounty.hub.arcgis.com/datasets/19d2bcfd18054942bda2c95b47bf1927/explore"
+                            target="_blank" rel="noopener noreferrer">
+                            View dataset
+                        </a>
+                    </li>
+
+                    <li>
+                        <strong>Land Types and Zoning Datasets</strong><br>
+                        Los Angeles County Enterprise GIS.
+                        Locations of schools, shopping centers,
+                        recreational facilities, golf courses,
+                        and other land use features.
+                        <a href="https://public.gis.lacounty.gov/public/rest/services/LACounty_Dynamic/Land_Types/MapServer"
+                            target="_blank" rel="noopener noreferrer">
+                            Land Types Map Service
+                        </a>
+                    </li>
+
+                    <li>
+                        <strong>Major Roads</strong><br>
+                        Los Angeles County Open Data.
+                        Primary and secondary roadway centerlines
+                        used for road accessibility and avoidance.
+                        <a href="https://data.lacounty.gov/datasets/a1543cfa466b45aab01d5ee75152ccb0_9/explore"
+                            target="_blank" rel="noopener noreferrer">
+                            View dataset
+                        </a>
+                    </li>
+
+                    <li>
+                        <strong>Fire Stations and EMS Stations</strong><br>
+                        Federal mapping dataset accessed through
+                        ArcGIS Hub.
+                        Locations of fire and emergency medical
+                        service facilities.
+                        <a href="https://hub.arcgis.com/datasets/fedmaps::fire-stations-ems-stations/explore"
+                            target="_blank" rel="noopener noreferrer">
+                            View dataset
+                        </a>
+                    </li>
+
+                    <li>
+                        <strong>Metro Rail Lines</strong><br>
+                        Los Angeles County Open Data.
+                        Supporting rail transportation network data.
+                        <a href="https://data.lacounty.gov/datasets/c738efee27cc40c5804adde7119175c8_0/explore"
+                            target="_blank" rel="noopener noreferrer">
+                            View dataset
+                        </a>
+                    </li>
+
+                    <li>
+                        <strong>Bus Stops and Metro Rail Stations</strong><br>
+                        Los Angeles County Metropolitan Transportation
+                        Authority (Metro).
+                        Public transportation stop and station locations.
+                        <a href="https://developer.metro.net/gis-data/"
+                            target="_blank" rel="noopener noreferrer">
+                            Metro GIS Data
+                        </a>
+                    </li>
+
+                    <li>
+                        <strong>Freeway Ramps</strong><br>
+                        United States Geological Survey (USGS).
+                        National Map transportation data used
+                        to evaluate freeway accessibility.
+                        <a href="https://carto.nationalmap.gov/arcgis/rest/services/transportation/MapServer"
+                            target="_blank" rel="noopener noreferrer">
+                            Transportation Map Service
+                        </a>
+                    </li>
+
+                    <li>
+                        <strong>2022 Total Crime Index</strong><br>
+                        Applied Geographic Solutions (AGS).
+                        Modeled census tract-level crime index values,
+                        subset to Los Angeles County.
+                        <a href="https://www.arcgis.com/home/item.html?id=d888b1207c204612a9fe8b1a78193f63#overview"
+                            target="_blank" rel="noopener noreferrer">
+                            ArcGIS Online Dataset
+                        </a>
+                    </li>
+
+                    <li>
+                        <strong>2026 Assessor Parcel Data Roll</strong><br>
+                        Los Angeles County Assessor.
+                        Residential property classification, location,
+                        and assessed property values used to identify
+                        residential areas and develop a relative
+                        housing cost proxy.
+                        <a href="https://data.lacounty.gov/datasets/0d3ac33a76e1495bb7fc522a8085729c/explore"
+                            target="_blank" rel="noopener noreferrer">
+                            View dataset
+                        </a>
+                    </li>
+
+                    <li>
+                        <strong>City and Unincorporated Community Boundaries</strong><br>
+                        Los Angeles County Planning.
+                        Administrative boundaries used to identify
+                        the city or unincorporated community associated
+                        with each residential grid cell.
+                        <a href="https://csulb.maps.arcgis.com/home/item.html?id=859d1890b4434ebfa6d1b07dfe446e99#overview"
+                            target="_blank" rel="noopener noreferrer">
+                            View dataset
+                        </a>
+                    </li>
+
+                    <li>
+                        <strong>Cities and Communities Statistical Areas</strong><br>
+                        Los Angeles County.
+                        Countywide Statistical Areas (CSAs) used to
+                        assign additional neighborhood and community
+                        names to residential grid cells.
+                        <a href="https://egis-lacounty.hub.arcgis.com/datasets/lacounty::cities-and-communities-statistical-areas/about"
+                            target="_blank" rel="noopener noreferrer">
+                            View dataset
+                        </a>
+                    </li>
+
+                    <li>
+                        <strong>Los Angeles County Boundary</strong><br>
+                        Los Angeles County Enterprise GIS.
+                        Administrative boundary used to define the
+                        geographic extent of the analysis, clip
+                        spatial datasets, and establish the
+                        residential suitability analysis grid.
+                        <a href="https://egis-lacounty.hub.arcgis.com/datasets/8b26838d162d4e908ba48375f625a159/explore"
+                            target="_blank" rel="noopener noreferrer">
+                            View dataset
+                        </a>
+                    </li>
+                </ul>
+
+                <p>
+                    All suitability scores, weighted combinations,
+                    residential grid cells, and distance-based
+                    avoidance filters were derived from the
+                    source datasets as part of this project.
+                </p>
+
+                <h3>Project Information</h3>
+
+                <p>
+                    Developed as an academic GIS project using
+                    ArcGIS Pro, Python, ArcGIS Online, and the
+                    ArcGIS Maps SDK for JavaScript.
+                </p>
+
+            </div>
+        </dialog>
+
+        <script src="app.js"></script>
+
+    </body>
+</html>

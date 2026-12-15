@@ -1,0 +1,364 @@
+/* Base layout */
+
+* {
+    box-sizing: border-box;
+}
+
+html, body {
+    margin: 0;
+    padding: 0;
+    width: 100%;
+    height: 100%;
+    font-family: Arial, sans-serif;
+}
+
+body {
+    display: flex;
+    flex-direction: column;
+}
+
+header {
+    background-color: #18354a;
+    color: white;
+    padding: 16px 24px;
+}
+
+header h1 {
+    margin: 0;
+    font-size: 24px;
+}
+
+header p {
+    margin: 6px 0 0;
+    font-size: 14px;
+}
+
+main {
+    display: flex;
+    flex: 1;
+    min-height: 0;
+}
+
+#sidebar {
+    width: 450px;
+    flex-shrink: 0;
+    padding: 12px 16px;
+    background-color: #f5f6f7;
+    border-right: 1px solid #cccccc;
+    overflow-y: auto;
+}
+
+#sidebar h2 {
+    margin-top: 0;
+    font-size: 18px;
+    margin-bottom: 8px;
+}
+
+#viewDiv {
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+    width: 100%;
+}
+
+#status {
+    margin-top: 8px;
+    padding: 6px;
+    background-color: #e4edf3;
+    border-radius: 4px;
+    font-size: 12px;
+}
+
+/* Suitability controls */
+
+.instructions {
+    font-size: 12px;
+    line-height: 1.4;
+    color: #555;
+    margin: 6px 0 10px;
+}
+
+.weight-header {
+    display: flex;
+    justify-content: space-between;
+    font-size: 12px;
+    font-weight: bold;
+    color: #666;
+    padding-bottom: 4px;
+    border-bottom: 1px solid #ccc;
+}
+
+.weight-row {
+    padding: 3px 0;
+    border-bottom: 1px solid #ddd;
+}
+
+.weight-label {
+    display: flex;
+    justify-content: space-between;
+    font-size: 13px;
+    font-weight: bold;
+    margin-bottom: 0;
+}
+
+.weight-slider-row {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+.weight-slider-row input {
+    flex: 1;
+    min-width: 0;
+    accent-color: #237da8;
+    cursor: pointer;
+    margin-top: 2px;
+    margin-bottom: 2px;
+}
+
+.weight-percent {
+    width: 55px;
+    text-align: right;
+    font-size: 13px;
+    font-weight: bold;
+    color: #237da8;
+}
+
+.weight-row.inactive {
+    opacity: 0.55;
+}
+
+.weight-summary {
+    display: flex;
+    justify-content: space-between;
+    margin-top: 2px;
+    padding: 4px 0;
+    font-size: 14px;
+}
+
+#resetWeights {
+    width: 100%;
+    padding: 7px;
+    background-color: #18354a;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 13px;
+}
+
+#resetWeights:hover {
+    background-color: #285570;
+}
+
+#weightWarning {
+    color: #b42318;
+    font-size: 13px;
+    margin-bottom: 10px;
+}
+
+/* Location preferences */
+
+#avoidanceControls {
+    margin-top: 8px;
+    padding-top: 6px;
+    border-top: 2px solid #cccccc;
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    column-gap: 12px;
+}
+
+#avoidanceControls h2 {
+    margin-bottom: 2px;
+}
+
+.avoidance-group {
+    padding: 2px 0;
+    border-bottom: none;
+}
+
+.avoidance-group label {
+    display: flex;
+    align-items: center;
+    gap: 4px;
+    font-size: 12px;
+    font-weight: bold;
+    cursor: pointer;
+}
+
+.avoidance-group input[type="checkbox"] {
+    accent-color: #237da8;
+    width: 16px;
+    height: 16px;
+    cursor: pointer;
+}
+
+.avoidance-distance {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    margin-top: 4px;
+    margin-bottom: 2px;
+    font-size: 11px;
+    flex-direction: row;
+}
+
+.avoidance-distance strong {
+    color: #237da8;
+}
+
+.avoidance-group input[type="range"] {
+    width: 100%;
+    accent-color: #237da8;
+    cursor: pointer;
+    margin: 2px 0;
+}
+
+.avoidance-group input[type="range"]:disabled {
+    opacity: 0.4;
+    cursor: not-allowed;
+}
+
+/* Map and sidebar */
+
+#mapContainer {
+    position: relative;
+    flex: 1;
+    min-width: 0;
+    height: 100%;
+}
+
+/* Sidebar toggle */
+
+#sidebar.collapsed {
+    display: none;
+}
+
+#toggleSidebar {
+    position: absolute;
+    left: 0;
+    top: 50%;
+    transform: translateY(-50%);
+    z-index: 10;
+    width: 26px;
+    height: 64px;
+    background-color: #18354a;
+    color: white;
+    border: none;
+    border-radius: 0 5px 5px 0;
+    font-size: 18px;
+    cursor: pointer;
+    box-shadow: 1px 1px 4px rgba(0, 0, 0, 0.3);
+}
+
+#toggleSidebar:hover {
+    background-color: #285570;
+}
+
+/* About and methodology */
+
+.header-content {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 20px;
+}
+
+#aboutButton {
+    padding: 10px 16px;
+    background-color: transparent;
+    color: white;
+    border: 1px solid white;
+    border-radius: 4px;
+    font-size: 14px;
+    cursor: pointer;
+    white-space: nowrap;
+}
+
+#aboutButton:hover {
+    background-color: #285570;
+}
+
+#aboutDialog {
+    width: 850px;
+    max-width: 90vw;
+    max-height: 85vh;
+    padding: 0;
+    border: none;
+    border-radius: 8px;
+    box-shadow: 0 4px 20px rgba(0, 0, 0, 0.3);
+    overflow: hidden;
+}
+
+#aboutDialog::backdrop {
+    background-color: rgba(0, 0, 0, 0.55);
+}
+
+.about-header {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    background-color: #18354a;
+    color: white;
+    padding: 16px 24px;
+}
+
+.about-header h2 {
+    margin: 0;
+    font-size: 22px;
+}
+
+#closeAbout {
+    background: none;
+    border: none;
+    color: white;
+    font-size: 28px;
+    cursor: pointer;
+}
+
+.about-content {
+    padding: 24px;
+    max-height: calc(85vh - 80px);
+    overflow-y: auto;
+    font-size: 14px;
+    line-height: 1.7;
+    color: #333333;
+}
+
+.about-content h3 {
+    color: #18354a;
+    font-size: 18px;
+    margin-top: 24px;
+    padding-bottom: 6px;
+    border-bottom: 1px solid #dddddd;
+}
+
+.about-content h3:first-child {
+    margin-top: 0;
+}
+
+.about-content a {
+    color: #237da8;
+}
+
+.about-content li {
+    margin-bottom: 8px;
+}
+
+/* Legend customization */
+
+.esri-legend__layer-table:has( svg[aria-label="Preview for Residential Suitability"] ) {
+    display: none;
+}
+
+#avoidanceControls h2, #avoidanceControls .instructions {
+    grid-column: 1 / -1;
+}
+
+#avoidanceControls .instructions {
+    margin: 2px 0 4px;
+}
+
+#weightWarning:empty {
+    display: none;
+}
